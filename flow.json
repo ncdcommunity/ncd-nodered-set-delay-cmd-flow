@@ -1,0 +1,189 @@
+[
+    {
+        "id": "677299ac2cab0b37",
+        "type": "tab",
+        "label": "Set Delay",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "43b6d9470bd63134",
+        "type": "ncd-gateway-node",
+        "z": "677299ac2cab0b37",
+        "name": "",
+        "connection": "",
+        "unknown_devices": true,
+        "outputs": 2,
+        "x": 630,
+        "y": 160,
+        "wires": [
+            [
+                "535a724eabecc24a"
+            ],
+            [
+                "780f0a893e68acc7",
+                "fe22e279dd1f094f"
+            ]
+        ]
+    },
+    {
+        "id": "2f036309c9edd825",
+        "type": "function",
+        "z": "677299ac2cab0b37",
+        "name": "Command to set Delay",
+        "func": "let delay_s = msg.delay;\nlet delay_cmd = [0xF7, 0x02, 0x00, 0x00, 0x00, 0x00];\n\nvar delay_b = int2Bytes(delay_s, 3);\ndelay_cmd.push(...delay_b);\n\nmsg.payload = {\n    \"address\": msg.payload.address,\n    \"data\": delay_cmd\n}\n\nfunction int2Bytes(i, l) {\n    var bits = i.toString(2);\n    if (bits.length % 8) bits = ('00000000' + bits).substr(bits.length % 8);\n    var bytes = chunkString1(bits, 8).map((v) => parseInt(v, 2));\n    if (bytes.length < l) {\n        while (bytes.length < l) {\n            bytes.unshift(0);\n        }\n    }\n    return bytes;\n}\nfunction chunkString1(str, len) {\n    var _length = str.length,\n        _size = Math.ceil(_length / len),\n        _ret = [];\n    for (var _i = 0; _i < _length; _i += len) {\n        _ret.push(str.substring(_i, _i + len));\n    }\n    return _ret;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 160,
+        "wires": [
+            [
+                "72869ce649de48cd",
+                "43b6d9470bd63134"
+            ]
+        ]
+    },
+    {
+        "id": "72869ce649de48cd",
+        "type": "debug",
+        "z": "677299ac2cab0b37",
+        "name": "debug 6",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 580,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "780f0a893e68acc7",
+        "type": "debug",
+        "z": "677299ac2cab0b37",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 880,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "d76900659b38ba5d",
+        "type": "change",
+        "z": "677299ac2cab0b37",
+        "name": "Set Delay",
+        "rules": [
+            {
+                "t": "set",
+                "p": "delay",
+                "pt": "msg",
+                "to": "300",
+                "tot": "num"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 140,
+        "y": 160,
+        "wires": [
+            [
+                "2f036309c9edd825"
+            ]
+        ]
+    },
+    {
+        "id": "fe22e279dd1f094f",
+        "type": "function",
+        "z": "677299ac2cab0b37",
+        "name": "PGM",
+        "func": "let addr = msg.payload.addr;\nlet data = msg.payload.data;\nmsg.payload.address = addr;\nif (data.length == 16){\n    if(data[0] == 79){\n        if(data[12] == 85){\n            return msg;\n        }\n    }\n}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 810,
+        "y": 220,
+        "wires": [
+            [
+                "c05ebc58ae42b2fb"
+            ]
+        ]
+    },
+    {
+        "id": "c05ebc58ae42b2fb",
+        "type": "delay",
+        "z": "677299ac2cab0b37",
+        "name": "",
+        "pauseType": "delay",
+        "timeout": "500",
+        "timeoutUnits": "milliseconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 950,
+        "y": 220,
+        "wires": [
+            [
+                "d76900659b38ba5d"
+            ]
+        ]
+    },
+    {
+        "id": "535a724eabecc24a",
+        "type": "debug",
+        "z": "677299ac2cab0b37",
+        "name": "debug 5",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 880,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "3d04e4c7c1618c5e",
+        "type": "comment",
+        "z": "677299ac2cab0b37",
+        "name": "Valid Range: 60 -  3600",
+        "info": "",
+        "x": 140,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "d408bbb71900fe86",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@ncd-io/node-red-enterprise-sensors": "1.7.5"
+        }
+    }
+]
